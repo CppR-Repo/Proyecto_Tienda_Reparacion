@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<section class="hero">
+    <h1>Servicio Técnico Especializado y Componentes Premium</h1>
+    <p>Reparación garantizada de Celulares, Tablets y Computadoras.</p>
+</section>
+
+<h2>Galería de Componentes y Periféricos</h2>
+<div class="grid-productos">
+    {% for p in productos %}
+    <div class="card {% if p.stock == 0 %}disabled-card{% endif %}">
+        <div class="image-container">
+            <img src="{{ url_for('static', filename='images/' + p.imagen) }}" alt="{{ p.nombre }}">
+            {% if p.stock == 0 %}
+                <span class="badge badge-danger">No disponible</span>
+            {% else %}
+                <span class="badge badge-success">Stock: {{ p.stock }}</span>
+            {% endif %}
+        </div>
+        <div class="card-body">
+            <h3>{{ p.nombre }}</h3>
+            <p class="category">{{ p.categoria }}</p>
+            <p class="price">${{ "{:,.2f}".format(p.precio) }}</p>
+            
+            <!-- CORRECCIÓN: Apunta al Blueprint shop -->
+            <form action="{{ url_for('shop.comprar', producto_id=p.id) }}" method="POST">
+                <button type="submit" class="btn-buy" {% if p.stock == 0 %} disabled {% endif %}>
+                    {% if p.stock == 0 %} Sin Stock {% else %} Adquirir {% endif %}
+                </button>
+            </form>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

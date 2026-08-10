@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TechCppR - Soluciones Tecnológicas</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body>
+    <header class="navbar">
+        <div class="nav-container">
+            <div class="logo-container" style="display: flex; align-items: center; gap: 0.75rem;">
+                <a href="{{ url_for('shop.index') }}" style="display: flex; align-items: center; gap: 0.5rem; text-decoration: none;">
+                    <img src="{{ url_for('static', filename='images/logo.png') }}" alt="TechCppR Logo" class="nav-logo">
+                    <span class="company-name" style="color: var(--text-white); font-size: 1.4rem; font-weight: bold;">TechCppR</span>
+                </a>
+            </div>
+            <nav>
+                <ul>
+                    <li><a href="{{ url_for('shop.index') }}">Inicio</a></li>
+                    <li><a href="{{ url_for('tech.servicios') }}">Solicitar Reparación</a></li>
+                    {% if session.get('user') %}
+                        <li><a href="{{ url_for('tech.mis_reparaciones') }}">🛠️ Mis Reparaciones</a></li>
+                        <li><a href="{{ url_for('shop.ver_carrito') }}">🛒 Carrito ({{ total_items_carrito }})</a></li>
+                        <li class="user-badge">Hola, <strong>{{ session['user'] }}</strong></li>
+                        <li><a href="{{ url_for('auth.logout') }}" class="btn-logout">Salir</a></li>
+                    {% else %}
+                        <li><a href="{{ url_for('auth.login') }}">Iniciar Sesión</a></li>
+                        <li><a href="{{ url_for('auth.register') }}" class="btn-nav">Registrarse</a></li>
+                    {% endif %}
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}" id="alert-box">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        {% block content %}
+        {% endblock %}
+    </main>
+
+    <footer>
+        <div class="footer-container">
+            <p>&copy; 2026 TechCppR - Servicio Técnico Profesional</p>
+            <img src="{{ url_for('static', filename='images/CppR-Programmer-footer.svg') }}" alt="CppR Programmer" class="footer-svg">
+        </div>
+    </footer>
+
+    <!-- INTERFAZ MODAL FLOTANTE MODERNA Y REUTILIZABLE -->
+    <div id="custom-confirm-modal" class="modal-overlay">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3 id="modal-title-content">⚠️ Confirmación de Operación</h3>
+            </div>
+            <div class="modal-body">
+                <p id="modal-text-content">¿Estás seguro de continuar?</p>
+            </div>
+            <div class="modal-footer">
+                <button id="modal-btn-cancel" class="btn-modal-secondary">Cancelar</button>
+                <a id="modal-btn-confirm" href="#" class="btn-modal-primary">Confirmar</a>
+            </div>
+        </div>
+    </div>
+
+    <script type="module" src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

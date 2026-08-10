@@ -1,0 +1,102 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="panel-container">
+    <h2>🛒 Tu Carrito de Compras</h2>
+    <p class="subtitle">Gestiona tus componentes físicos y órdenes técnicas autorizadas antes de finalizar.</p>
+
+    {% if productos or reparaciones %}
+        {% if productos %}
+        <h3>Componentes y Periféricos</h3>
+        <table class="tech-table" style="margin-bottom: 2rem;">
+            <thead>
+                <tr>
+                    <th>Producto</th>
+                    <th>Precio Unitario</th>
+                    <th style="text-align:center;">Cantidad</th>
+                    <th>Subtotal</th>
+                    <th>Acción</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for p in productos %}
+                <tr>
+                    <td>{{ p.nombre }}</td>
+                    <td>${{ "{:,.2f}".format(p.precio) }}</td>
+                    <td style="text-align:center;">
+                        <div class="quantity-control" style="display:inline-flex; align-items:center; gap:0.5rem; justify-content:center;">
+                            <a href="{{ url_for('shop.modificar_cantidad_carrito', prod_id=p.id, accion='restar') }}" class="btn-qty">-</a>
+                            <strong>{{ p.cantidad }}</strong>
+                            <a href="{{ url_for('shop.modificar_cantidad_carrito', prod_id=p.id, accion='sumar') }}" class="btn-qty">+</a>
+                        </div>
+                    </td>
+                    <td><strong>${{ "{:,.2f}".format(p.precio * p.cantidad) }}</strong></td>
+                    <td>
+                        <button class="btn-clean btn-clean-reject trigger-modal-btn" 
+                                data-url="{{ url_for('shop.eliminar_carrito', prod_id=p.id) }}"
+                                data-title="🗑️ Quitar Componente"
+                                data-mensaje="¿Deseas remover el producto '{{ p.nombre }}' de tu carrito de compras?">
+                            Quitar
+                        </button>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% endif %}
+
+        {% if reparaciones %}
+        <h3>Servicios Técnicos Autorizados</h3>
+        <table class="tech-table" style="margin-bottom: 2rem;">
+            <thead>
+                <tr>
+                    <th>Dispositivo</th>
+                    <th>Detalle de Reparación</th>
+                    <th>Costo</th>
+                    <th>Acción</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for r in reparaciones %}
+                <tr>
+                    <td>⚙️ {{ r.dispositivo }}</td>
+                    <td>{{ r.falla }}</td>
+                    <td><strong style="color:var(--success);">${{ "{:,.2f}".format(r.presupuesto) }}</strong></td>
+                    <td>
+                        {% if r.estado == 'Pendiente de Revisión' %}
+                            <button class="btn-clean btn-clean-reject trigger-modal-btn" 
+                                    data-url="{{ url_for('tech.cancelar_aprobacion', orden_id=r.id) }}"
+                                    data-title="📋 Remover Orden Técnica"
+                                    data-mensaje="¿Deseas remover la reparación de '{{ r.dispositivo }}' del carrito? Volverá a estado pendiente.">
+                                Remover
+                            </button>
+                        {% else %}
+                            <small style="color:#64748b; font-style:italic;">🔒 En taller (Fijo)</small>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% endif %}
+
+        <div class="checkout-box" style="text-align: right; padding: 1.5rem; background: var(--bg-light); border-radius: 8px;">
+            <h2 style="margin-bottom: 1rem;">Total Combinado: <span style="color:var(--primary);">${{ "{:,.2f}".format(total) }}</span></h2>
+            
+            <button id="trigger-checkout-payment" class="btn-submit" style="padding: 1rem 2rem; font-size: 1.1rem; background-color: var(--primary); border:none; border-radius:5px; font-weight:bold; cursor:pointer;"
+                    data-title="💳 Confirmar Liquidación Bancaria"
+                    data-mensaje="¿Confirmas que deseas simular el pago con tu tarjeta de crédito por un total de ${{ '{:,.2f}'.format(total) }}?">
+                💳 Simular Pago con Tarjeta
+            </button>
+            
+            <form id="hidden-payment-form" action="{{ url_for('shop.pagar_todo') }}" method="POST" style="display:none;"></form>
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <p>El carrito de TechCppR está vacío.</p>
+            <!-- CORRECCIÓN: Enlace de retorno actualizado correctamente al Blueprint 'shop' -->
+            <a href="{{ url_for('shop.index') }}" class="btn-submit">Explorar Catálogo</a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,81 @@
+.navbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background-color: var(--bg-dark);
+    padding: 1rem 5%;
+    color: var(--text-white);
+}
+
+.nav-container {
+    max-width: 1200px; /* Igualamos al ancho del contenedor del cuerpo (.container) */
+    margin: 0 auto;
+    padding: 0 1rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+}
+
+.logo-container a {
+    display: flex; 
+    align-items: center; 
+    gap: 0.5rem; 
+    text-decoration: none;
+}
+
+.navbar .logo-container a .company-name {
+    color: var(--text-white);
+    font-size: 1.4rem;
+    font-weight: bold;
+}
+
+.nav-logo {
+    height: 40px;
+    width: auto;
+    display: block;
+}
+
+.navbar nav ul {
+    display: flex;
+    list-style: none;
+    align-items: center;
+}
+
+.navbar nav ul li {
+    margin-left: 1.5rem;
+}
+
+.navbar nav ul li a {
+    color: #cbd5e1;
+    text-decoration: none;
+    transition: color 0.3s;
+}
+
+.navbar nav ul li a:hover {
+    color: var(--text-white);
+}
+
+.btn-nav {
+    background-color: var(--primary);
+    padding: 0.5rem 1rem;
+    border-radius: 5px;
+    color: var(--text-white) !important;
+}
+
+.btn-nav:hover {
+    background-color: var(--primary-dark);
+}
+
+.user-badge {
+    background-color: #334155;
+    padding: 0.4rem 0.8rem;
+    border-radius: 4px;
+    font-size: 0.9rem;
+    color: var(--text-white);
+}
+
+.btn-logout {
+    color: var(--danger) !important;
+    font-weight: bold;
+}

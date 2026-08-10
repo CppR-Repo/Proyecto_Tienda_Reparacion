@@ -1,0 +1,11 @@
+/* ==========================================================================
+    TechCppR Core Stylesheet - Architecture Unifier index
+   ========================================================================== */
+
+@import url('modules/variables.css');
+@import url('modules/navbar.css');
+@import url('modules/catalog.css');
+@import url('modules/forms.css');
+@import url('modules/panels.css');
+@import url('modules/footer.css');
+@import url('modules/responsive.css');

@@ -1,0 +1,153 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="panel-container">
+    {% if session.get('email') == 'admin@tienda.com' %}
+        <h2>Consola de Administración - Órdenes Técnicas (TechCppR)</h2>
+        <p class="subtitle">Panel Maestro de Control. Modifique fallas, presupuestos y gestione cobros.</p>
+    {% else %}
+        <h2>Seguimiento de Mis Equipos en Taller</h2>
+        <p class="subtitle">Gestione y autorice los presupuestos de reparación de sus dispositivos.</p>
+    {% endif %}
+
+    {% if ordenes %}
+    <div class="table-responsive">
+        <table class="tech-table">
+            <thead>
+                <tr>
+                    {% if session.get('email') == 'admin@tienda.com' %}
+                        <!-- VISTA ADMINISTRADOR: 6 COLUMNAS STRICT -->
+                        <th>Cliente</th>
+                        <th>Dispositivo</th>
+                        <th>Falla Reportada</th>
+                        <th>Estado del Trabajo</th>
+                        <th>Presupuesto (Costo)</th>
+                        <th>Estado de Pago</th>
+                    {% else %}
+                        <!-- VISTA CLIENTE COMÚN: 5 COLUMNAS STRICT -->
+                        <th>Dispositivo</th>
+                        <th>Falla Reportada</th>
+                        <th>Estado del Trabajo</th>
+                        <th>Presupuesto (Costo)</th>
+                        <th>Decisión</th>
+                    {% endif %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for o in ordenes %}
+                <tr>
+                    {% if session.get('email') == 'admin@tienda.com' %}
+                        <!-- RENDER ROL ADMINISTRADOR (6 Columnas) -->
+                        <td><small>{{ o.usuario_nombre }}</small></td>
+                        <td><strong>{{ o.dispositivo }}</strong></td>
+                        <td>
+                            {% if o.estado == 'Pendiente de Revisión' %}
+                                <input type="text" class="admin-input-falla" data-id="{{ o.id }}" value="{{ o.falla }}" style="width:100%; padding:6px; border:1px solid #cbd5e1; border-radius:4px;">
+                            {% else %}
+                                {{ o.falla }}
+                            {% endif %}
+                        </td>
+                        <td>
+                            <select class="admin-select-status" data-id="{{ o.id }}">
+                                <option value="Pendiente de Revisión" {% if o.estado == "Pendiente de Revisión" %}selected{% endif %}>🟠 Pendiente</option>
+                                <option value="En Taller (Reparación)" {% if o.estado == "En Taller (Reparación)" %}selected{% endif %}>🔵 En Taller</option>
+                                <option value="Listo para Retirar" {% if o.estado == "Listo para Retirar" %}selected{% endif %}>🟢 Listo para Retirar</option>
+                            </select>
+                        </td>
+                        <td>
+                            $<input type="number" class="admin-input-price" data-id="{{ o.id }}" value="{{ o.presupuesto }}" step="100" style="width:90px; padding:4px;">
+                        </td>
+                        <td>
+                            <!-- ITEM ADMIN: Muestra Pendiente, Aceptado o Rechazado limpiamente en su celda -->
+                            <div style="display: flex; align-items: center; gap: 0.5rem;">
+                                {% if o.aprobado == 'Pagado' %}
+                                    <span class="table-status-pill pill-pay">PAGADO</span>
+                                {% elif o.aprobado == 'Aceptado' %}
+                                    <span class="table-status-pill pill-ok">Aceptado</span>
+                                    <form action="{{ url_for('tech.confirmar_pago_manual', orden_id=o.id) }}" method="POST" style="display:inline;">
+                                        <button type="submit" class="btn-clean btn-clean-accept" style="font-size:0.75rem; padding: 2px 6px;">Confirmar Efectivo</button>
+                                    </form>
+                                {% elif o.aprobado == 'Rechazado' %}
+                                    <span class="table-status-pill pill-no">Rechazado</span>
+                                {% else %}
+                                    <span class="table-status-pill pill-hold">Pendiente</span>
+                                {% endif %}
+
+                                {% if o.aprobado == 'Rechazado' or 'Listo' in o.estado %}
+                                    <form action="{{ url_for('tech.eliminar_reparacion', orden_id=o.id) }}" method="POST" onsubmit="return confirm('¿Eliminar registro?');" style="display:inline;">
+                                        <button type="submit" class="btn-trash" title="Eliminar">🗑️</button>
+                                    </form>
+                                {% endif %}
+                            </div>
+                        </td>
+                    {% else %}
+                        <!-- RENDER ROL CLIENTE (5 Columnas) -->
+                        <td data-label="Dispositivo:"><strong>{{ o.dispositivo }}</strong></td>
+                        <td data-label="Falla Reportada:">{{ o.falla }}</td>
+                        <td data-label="Estado del Trabajo:">
+                            <span class="status-pill {% if 'Listo' in o.estado %}status-listo{% elif 'Taller' in o.estado %}status-taller{% else %}status-pendiente{% endif %}">
+                                {{ o.estado }}
+                            </span>
+                        </td>
+                        <td data-label="Presupuesto:">
+                            {% if o.presupuesto > 0 %}
+                                <strong>${{ "{:,.2f}".format(o.presupuesto) }}</strong>
+                            {% else %}
+                                <span style="color:#64748b; font-style:italic;">Evaluando costo...</span>
+                            {% endif %}
+                        </td>
+                        <td data-label="Decisión:">
+                            <div class="decision-cell-container">
+                                {% if o.aprobado == 'Pagado' %}
+                                    <span class="table-status-pill pill-pay">💰 Pagado y Completado</span>
+                                {% elif o.aprobado == 'Rechazado' %}
+                                    <!-- ITEM CLIENTE: Si hizo click en Rechazar, muestra fijamente Rechazado -->
+                                    <span class="table-status-pill pill-no">❌ Rechazado</span>
+                                {% elif o.presupuesto > 0 and o.aprobado == 'Pendiente' %}
+                                    <!-- Acciones iniciales del presupuesto -->
+                                    <div class="btn-decision-group">
+                                        <button class="btn-clean btn-clean-accept trigger-modal-btn" 
+                                                data-url="{{ url_for('tech.responder_presupuesto', orden_id=o.id, decision='aceptar') }}"
+                                                data-title="✔️ Autorizar Trabajo Técnico"
+                                                data-mensaje="¿Confirmas que deseas ACEPTAR este presupuesto de ${{ '{:,.2f}'.format(o.presupuesto) }}? Se enviará a tu carrito de compras unificado.">
+                                            ✔️ Aceptar
+                                        </button>
+                                        <button class="btn-clean btn-clean-reject trigger-modal-btn" 
+                                                data-url="{{ url_for('tech.responder_presupuesto', orden_id=o.id, decision='rechazar') }}"
+                                                data-title="❌ Rechazar Servicio Técnico"
+                                                data-mensaje="¿Estás seguro de que deseas RECHAZAR de forma definitiva este presupuesto técnico?">
+                                            ❌ Rechazar
+                                        </button>
+                                    </div>
+                                {% elif o.aprobado == 'Aceptado' %}
+                                    <!-- ITEM CLIENTE: Si aceptó, evaluamos en qué estado se encuentra el taller técnico -->
+                                    {% if o.estado == 'Pendiente de Revisión' %}
+                                        <!-- Mientras siga pendiente, se habilita la opción con la modal unificada -->
+                                        <button class="btn-clean btn-clean-reject trigger-modal-btn" 
+                                                data-url="{{ url_for('tech.cancelar_aprobacion', orden_id=o.id) }}"
+                                                data-title="📋 Quitar Orden del Carrito"
+                                                data-mensaje="¿Deseas remover la reparación de tu carrito de compras?">
+                                            Quitar del carrito
+                                        </button>
+                                    {% else %}
+                                        <!-- REGLA DE NEGOCIO: Si pasó a "En Taller" o "Listo", el texto muta y se bloquea la remoción -->
+                                        <span class="table-status-pill pill-ok">✔️ Aceptado</span>
+                                    {% endif %}
+                                {% else %}
+                                    <span class="table-status-pill pill-hold">Evaluando decisión</span>
+                                {% endif %}
+                            </div>
+                        </td>
+                    {% endif %}
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <p>No se encontraron órdenes de servicio técnico registradas en TechCppR.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

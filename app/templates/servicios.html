@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="form-container">
+    <h2>Solicitud de Servicio Técnico</h2>
+    <p class="subtitle">Cuéntanos qué le pasa a tu equipo y nuestros ingenieros se encargarán del resto.</p>
+    
+    <!-- CORRECCIÓN: Apunta al Blueprint tech -->
+    <form action="{{ url_for('tech.servicios') }}" method="POST" class="auth-form">
+        <label for="dispositivo">Tipo de Dispositivo</label>
+        <select id="dispositivo" name="dispositivo" required>
+            <option value="PC de Escritorio">PC de Escritorio</option>
+            <option value="Laptop / Notebook">Laptop / Notebook</option>
+            <option value="Tablet">Tablet</option>
+            <option value="Celular / Smartphone">Celular / Smartphone</option>
+        </select>
+
+        <label for="falla">Descripción detallada del problema</label>
+        <textarea id="falla" name="falla" rows="5" required placeholder="Ej: No enciende tras tormenta eléctrica / Pantalla rota..."></textarea>
+
+        <button type="submit" class="btn-submit btn-service">Enviar Orden de Reparación</button>
+    </form>
+</div>
+{% endblock %}

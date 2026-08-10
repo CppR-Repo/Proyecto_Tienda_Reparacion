@@ -1,6 +1,6 @@
 # ⚙️ TechCppR - ERP/CRM de Servicio Técnico y E-Commerce Modular
 
-![TechCppR Home Showcase](docs/screenshot-home.png)
+![TechCppR Home Showcase](/docs/screenshot-home.png)
 
 ¡Bienvenido a **TechCppR**! Esta aplicación web Full Stack es un entorno de software integrado diseñado para la administración avanzada de una tienda de servicio técnico y soporte técnico (PCs, laptops, tablets y celulares) unificado con una pasarela comercial de venta de componentes y periféricos de hardware.
 
